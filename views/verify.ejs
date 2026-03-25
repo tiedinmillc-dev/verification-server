@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Verify Your Stripe Account</title>
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; text-align: center; }
+    button { padding: 12px 24px; font-size: 16px; background: #0070f3; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:disabled { opacity: 0.5; }
+    #message { margin-top: 1rem; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Stripe Account Verification</h1>
+  <p>Hello <strong><%= email %></strong>,</p>
+  <p>Please click the button below to confirm your Stripe account details.</p>
+  <button id="confirmBtn">Click here to confirm your Stripe account</button>
+  <div id="message"></div>
+
+  <script>
+    const stripe = Stripe('<%= stripePublicKey %>');
+    const clientSecret = '<%= clientSecret %>';
+    const successUrl = '<%= successUrl %>';
+
+    document.getElementById('confirmBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('confirmBtn');
+      btn.disabled = true;
+      btn.textContent = 'Processing...';
+
+      const { error } = await stripe.confirmSetupIntent({
+        clientSecret: clientSecret,
+        confirmParams: { return_url: successUrl }
+      });
+
+      if (error) {
+        document.getElementById('message').innerHTML = '<p style="color: red;">Error: ' + error.message + '</p>';
+        btn.disabled = false;
+        btn.textContent = 'Click here to confirm your Stripe account';
+      }
+    });
+  </script>
+</body>
+</html>
